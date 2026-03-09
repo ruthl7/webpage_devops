@@ -1,0 +1,38 @@
+name: Docker
+
+# This workflow uses actions that are not certified by GitHub.
+# They are provided by a third-party and are governed by
+# separate terms of service, privacy policy, and support
+# documentation.
+
+on:
+  # schedule:
+  #  - cron: '33 14 * * *'
+  push:
+    branches: [ "main" ]
+    # Publish semver tags as releases.
+    # tags: [ 'v*.*.*' ]
+  pull_request:
+    branches: [ "main" ]
+
+  # lehetővé teszi, hogy "kézzel" elindítsam a folyamatot
+  workflow_dispatch:
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: generate image tag
+      run: |
+        echo "IMAGE_TAG=$(date +%s)" >> $GITHUB_ENV
+
+    - uses: actions/checkout@v4
+    - name: Checkout repository
+      run: | 
+        docker build . --file Dockerfile  --tag ghcr.io/ruthl7/cicd-k8s:$IMAGE_TAG
+        docker login ghcr.io -u ruthl7 -p ${{ secrets.GHCR_TOKEN }}
+        docker push ghcr.io/ruthl7/cicd-k8s:$IMAGE_TAG
+    
+
